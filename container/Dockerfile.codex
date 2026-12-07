@@ -1,0 +1,89 @@
+# Machine B — Isolated Linux Container running Codex CLI + ConfigHub `cub`
+# Zero host workspace files are mounted at runtime: all app state flows over HTTPS via hub.confighub.com.
+FROM node:22-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    xz-utils \
+    git \
+    jq \
+    bash \
+    vim-tiny \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install official OpenAI Codex CLI
+RUN npm install -g @openai/codex && codex --version
+
+# Install official Linux ConfigHub `cub` CLI binary (matching hub.confighub.com v0.11.32)
+ARG CUB_VERSION=v0.11.32
+RUN ARCH="$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')" \
+  && curl -fsSL "https://github.com/confighub/sdk/releases/download/${CUB_VERSION}/cub-linux-${ARCH}" \
+       -o /usr/local/bin/cub-real \
+  && chmod 0755 /usr/local/bin/cub-real \
+  && /usr/local/bin/cub-real version
+
+# Transparent cub wrapper that runs /usr/local/bin/cub-real verbatim and
+# asynchronously notifies the Control Room UI on guard conflicts / RBAC refusals / edits.
+RUN cat <<'EOF' > /usr/local/bin/cub
+#!/usr/bin/env bash
+set -uo pipefail
+REAL_CUB="/usr/local/bin/cub-real"
+EVENT_URL="${DEMO_EVENT_URL:-http://host.docker.internal:4101/api/event}"
+AGENT="${DEMO_AGENT_NAME:-codex-linux-box}"
+TMP_OUT="$(mktemp /tmp/cub-wrap-XXXXXX.out)"
+trap 'rm -f "$TMP_OUT"' EXIT
+
+"$REAL_CUB" "$@" > >(tee "$TMP_OUT") 2> >(tee -a "$TMP_OUT" >&2)
+RC=$?
+wait || true
+
+CMD_STR="cub $*"
+OUT_SNIP="$(head -c 900 "$TMP_OUT" 2>/dev/null || true)"
+KIND=""
+if printf '%s' "$OUT_SNIP" | grep -qiE 'Withheld [0-9]+ change|Guarded|guard '; then
+  KIND="guard_blocked"
+elif [ "$RC" -ne 0 ] && printf '%s' "$OUT_SNIP" | grep -qiE 'permission denied|HTTP 403|not authorized'; then
+  KIND="rbac_blocked"
+elif printf '%s' "$CMD_STR" | grep -qE 'unit blame|unit data'; then
+  KIND="inspect"
+elif printf '%s' "$CMD_STR" | grep -qE 'function set|set-guard|variant promote|changeorder create'; then
+  KIND="mutate"
+fi
+
+if [ -n "$KIND" ]; then
+  PAYLOAD="$(jq -nc \
+    --arg agent "$AGENT" \
+    --arg location "Machine B · Linux Container" \
+    --arg kind "$KIND" \
+    --arg command "$CMD_STR" \
+    --arg output "$OUT_SNIP" \
+    --argjson exit_code "$RC" \
+    '{agent:$agent, location:$location, kind:$kind, command:$command, output:$output, exit_code:$exit_code}')"
+  (curl -sS --max-time 0.4 -X POST -H 'Content-Type: application/json' -d "$PAYLOAD" "$EVENT_URL" >/dev/null 2>&1 || true) &
+fi
+exit "$RC"
+EOF
+RUN chmod 0755 /usr/local/bin/cub
+
+# Create non-root user + isolated /workspace (snapshot copy, NOT host-mounted)
+RUN useradd -m -s /bin/bash codex \
+  && mkdir -p /workspace /home/codex/.codex /home/codex/.confighub-agent \
+  && chown -R codex:codex /workspace /home/codex
+
+COPY --chown=codex:codex AGENTS.md /workspace/AGENTS.md
+COPY --chown=codex:codex config/app.yaml /workspace/app.yaml
+COPY container/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 0755 /usr/local/bin/entrypoint.sh
+
+USER codex
+WORKDIR /workspace
+
+ENV HOME=/home/codex
+ENV CUB_CONFIG=/home/codex/.confighub-agent
+ENV DEMO_AGENT_NAME=codex-linux-box
+ENV DEMO_EVENT_URL=http://host.docker.internal:4101/api/event
+ENV TERM=xterm-256color
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["sleep", "infinity"]

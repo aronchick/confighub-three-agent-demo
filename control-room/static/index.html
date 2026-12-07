@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConfigHub Live State — Read-Only Agent Visibility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="ch-mark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="2" y="3" width="16" height="3" rx="1" fill="currentColor" opacity="0.45"/>
+        <rect x="2" y="8.5" width="16" height="3" rx="1" fill="currentColor" opacity="0.72"/>
+        <rect x="2" y="14" width="16" height="3" rx="1" fill="currentColor"/>
+      </svg>
+      <div>
+        <div class="brand-line">
+          <strong>ConfigHub Live State</strong>
+          <span class="ro-badge">READ-ONLY</span>
+        </div>
+        <span class="sub">Real-time visibility across 3 coding agents · 2 machines · <code>tacodrop</code></span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="conn-pill" class="conn-pill">Connecting…</span>
+      <div id="hub-links" class="hub-links">
+        <a href="https://hub.confighub.com" target="_blank" rel="noopener">hub.confighub.com ↗</a>
+      </div>
+      <a class="app-link" href="http://127.0.0.1:4100" target="_blank" rel="noopener">Staging (:4100) ↗</a>
+      <a class="app-link" href="http://127.0.0.1:4102" target="_blank" rel="noopener">Production (:4102) ↗</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Guard / RBAC Block Alert Banner (appears live on server refusal) -->
+    <section id="alert-banner" class="alert-banner" hidden aria-live="polite"></section>
+
+    <!-- Main 2-column grid: Live State & Field Blame + Live Activity -->
+    <section class="main-grid">
+      <article class="panel panel-matrix">
+        <div class="panel-head">
+          <div>
+            <h2>Live State &amp; Field Blame</h2>
+            <p id="matrix-sub" class="panel-sub">Real-time <code>cub unit data</code> + <code>cub unit blame</code> from <code>hub.confighub.com</code></p>
+          </div>
+          <span id="sync-summary-pill" class="pill pill-ok">In Sync</span>
+        </div>
+        <div class="table-wrap">
+          <table class="blame-table">
+            <thead>
+              <tr>
+                <th>Setting</th>
+                <th>Staging</th>
+                <th>Production</th>
+                <th>Changed By</th>
+                <th>Guard</th>
+                <th>Recorded Why</th>
+              </tr>
+            </thead>
+            <tbody id="blame-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel panel-feed">
+        <div class="panel-head">
+          <div>
+            <h2>Live Activity</h2>
+            <p class="panel-sub">What each agent is changing, reading, or hitting right now</p>
+          </div>
+        </div>
+        <ol id="activity-list" class="activity-list"></ol>
+      </article>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

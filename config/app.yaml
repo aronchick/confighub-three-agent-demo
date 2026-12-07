@@ -1,0 +1,9 @@
+store_name: "TacoDrop"
+promo_banner: "Fresh Street Tacos, Delivered Hot"
+subtitle: "Hand-pressed corn tortillas and slow-braised fillings from our Mission kitchen."
+theme: "night-shift"
+promo_badge: "OPEN TONIGHT"
+discount_pct: 0
+express_cache: false
+checkout_timeout_sec: 10
+delivery_scooters: 1

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TacoDrop — Fresh Street Tacos, Delivered Hot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="theme-night-shift">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">🌮</span>
+        <div>
+          <strong id="store-name">TacoDrop</strong>
+          <span class="brand-sub">Mission District · San Francisco</span>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="header-hours">24th &amp; Valencia · Open until 2 AM</span>
+        <span id="header-eta" class="header-eta">Est. 45 min delivery</span>
+        <span id="header-bag" class="header-bag">Bag (0)</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="storefront" class="storefront">
+    <!-- Hero Promo Banner -->
+    <section id="hero" class="hero">
+      <div class="hero-copy">
+        <span id="promo-badge" class="promo-badge">OPEN TONIGHT</span>
+        <h1 id="promo-banner">Fresh Street Tacos, Delivered Hot</h1>
+        <p id="subtitle" class="hero-sub">Hand-pressed corn tortillas and slow-braised fillings from our Mission kitchen.</p>
+      </div>
+      <div id="hero-stamp" class="hero-stamp">
+        <div class="stamp-big" id="stamp-big">OPEN 24/7</div>
+        <div class="stamp-small" id="stamp-small">Standard pricing</div>
+      </div>
+    </section>
+
+    <!-- Interactive Menu Grid -->
+    <section class="menu-section" aria-label="Taco menu">
+      <div class="section-head">
+        <h2>Tonight's Menu</h2>
+        <span id="menu-status" class="menu-meta">Standard menu pricing · Click any item to add to your bag</span>
+      </div>
+      <div id="menu-grid" class="menu-grid"></div>
+    </section>
+
+    <!-- Live Storefront Ops Strip (driven directly by ConfigHub) -->
+    <section class="ops-grid" aria-label="Live storefront operations">
+      <article id="card-cache" class="ops-card">
+        <div class="ops-head">
+          <span class="ops-label">Menu Cache</span>
+          <span id="cache-pill" class="ops-pill pill-off">CACHE OFF</span>
+        </div>
+        <div id="cache-val" class="ops-val">620 ms</div>
+        <div id="cache-quip" class="ops-quip">Uncached database query per menu load</div>
+      </article>
+
+      <article id="card-timeout" class="ops-card">
+        <div class="ops-head">
+          <span class="ops-label">Payment Timeout</span>
+          <span id="timeout-pill" class="ops-pill pill-off">DEFAULT</span>
+        </div>
+        <div id="timeout-val" class="ops-val">10s</div>
+        <div id="timeout-quip" class="ops-quip">Default checkout gateway timeout</div>
+      </article>
+
+      <article id="card-fleet" class="ops-card ops-card-fleet">
+        <div class="ops-head">
+          <span class="ops-label">Active Couriers</span>
+          <span id="fleet-eta" class="ops-pill pill-off">EST. 45 MIN</span>
+        </div>
+        <div class="fleet-row">
+          <div>
+            <div id="fleet-val" class="ops-val">1 Courier</div>
+            <div id="fleet-quip" class="ops-quip">Standard weeknight coverage</div>
+          </div>
+          <div id="scooter-stage" class="scooter-stage" aria-label="Active delivery scooters"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Order Bag -->
+    <section class="bottom-bar">
+      <div class="bag-bar">
+        <div class="bag-left">
+          <span class="bag-title">Your Order Bag</span>
+          <span id="bag-summary" class="bag-summary">0 items · Add tacos or churros above to start your order</span>
+        </div>
+        <div class="bag-actions">
+          <button id="btn-clear-bag" class="btn-clear" type="button" hidden>Clear</button>
+          <button id="btn-order" class="btn-order" type="button" disabled>Checkout Order</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

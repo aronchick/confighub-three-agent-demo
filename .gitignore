@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.demo-runtime/
+*.log
+*.pid
+.DS_Store
